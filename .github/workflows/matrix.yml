@@ -63,3 +63,39 @@ jobs:
           if ../airep-venv/bin/python -B adapters/airep_adapter.py ../ai-runtime-evidence-protocol > "$RUNNER_TEMP/airep-mut.txt" 2>&1; then
             echo "replay passed on a corrupted fixture"; exit 1
           fi
+  # Replays the PALA-1 cells (project 24) from the pinned Palimpsests commit and fails when the
+  # core replay differs from adapters/pala1-core-replay-run.txt or the JCS function misses a vector.
+  pala1-replay:
+    runs-on: ubuntu-latest
+    env:
+      PALIMPSESTS_COMMIT: 4ca68ea347f5cc454557d1cb8704a806c5b2a8d1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Fetch Palimpsests at the pinned commit
+        run: |
+          git clone -q https://github.com/Assault-Consulting/Palimpsests ../pal
+          git -C ../pal checkout -q "$PALIMPSESTS_COMMIT"
+          test "$(git -C ../pal rev-parse HEAD)" = "$PALIMPSESTS_COMMIT"
+      - name: Replay the archived verifiers and compare with the recorded run
+        run: |
+          python -I adapters/pala1_core_replay.py "$(cd ../pal && pwd)" > "$RUNNER_TEMP/pala1-core-replay-run.txt"
+          sed "s#^Palimpsests at .*; #Palimpsests at $PALIMPSESTS_COMMIT; #" "$RUNNER_TEMP/pala1-core-replay-run.txt" | diff adapters/pala1-core-replay-run.txt -
+      - name: A changed vector byte must fail the replay
+        run: |
+          git -C ../pal tag -d pala1-v1.0 >/dev/null
+          sed -i 's/3a1a3673f50498eb/3a1a3673f50498ec/' ../pal/docs/specs/pala-1/test-vectors.json
+          git -C ../pal -c user.name=ci -c user.email=ci@example.invalid commit -qam mutate
+          git -C ../pal tag pala1-v1.0
+          if python -I adapters/pala1_core_replay.py "$(cd ../pal && pwd)" > "$RUNNER_TEMP/pala1-mut.txt" 2>&1; then
+            echo "replay passed on a changed vector"; exit 1
+          fi
+      - uses: probityai/agent-evidence-vectors@v0.36.3
+        env:
+          A2A_JCS_TARGET: rfc8785
+          PALIMPSESTS_SRC: ${{ github.workspace }}/../pal/src
+        with:
+          corpus: vectors-a2a-jcs-v01
+          verifier: python adapters/pala_jcs_cli.py

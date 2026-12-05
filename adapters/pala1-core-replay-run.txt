@@ -1,0 +1,30 @@
+Palimpsests at 4ca68ea347f5cc454557d1cb8704a806c5b2a8d1; inputs from tag pala1-v1.0
+input PALA-1.md: b4ea536bec5d4a52cf1f2bbbd20ee8ea25b627bab41d7fa5da4012bd114381d5 = kit
+input profiles/robotics.md: 20093ccd12075aef2062603b5282df83e70ce3a59944173d930183ca6e36fe56 = kit
+input profiles/inference.md: 3ef8feb3017bd24ca117710c7983641ee5a3803272b6dea82937d60735449a0f = kit
+input test-vectors.json: 476c05ce8ef765c57b0b67bea8ac4ddf73a85d8e0435aac38b19831ae20a8193 = kit
+run #4 section 8 chain_head: MATCH
+run #4 section 8 chain_ok: MATCH
+run #4 section 8 record_count: MATCH
+run #4 section 8 breaks: MATCH
+run #4 section 8 gaps: MATCH
+run #4 section 8 violations: MATCH
+run #4 section 8 complete_to_anchor: MATCH
+run #4 section 8 anchor_head equals the computed chain_head: MATCH
+run #4 section 8 merkle_tree_hash: MATCH
+run #4 section 8 merkle_leaf_count: MATCH
+run #4 section 8 leaf-7 proof verifies: MATCH
+run #4 demo body_bitflip: MATCH on 2 of 2 keys
+run #4 demo unknown_record_type: MATCH on 4 of 4 keys
+run #4 demo tail_truncation: MATCH on 4 of 4 keys
+run #4 demo stale_anchor: MATCH on 5 of 5 keys
+run #4 demo seq_gap: MATCH on 2 of 2 keys
+run #4 demo missing_genesis: MATCH on 3 of 3 keys
+run #4 demo unknown_time_with_clock: MATCH on 2 of 2 keys
+run #4: section 8 11/11 MATCH; demos 7/7 MATCH
+run #5 11/11 MATCH, 0 DIVERGE
+run #5 60 checks passed, 0 failed
+run #5 19 checks passed, 0 failed
+run #5 50 checks passed, 0 failed
+run #5 ALL SUITES PASSED
+replay: agrees

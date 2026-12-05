@@ -1,0 +1,4 @@
+# vectors-a2a-jcs-v01 (agent-evidence-vectors v0.36.3, corpus digest 29b3f2c5a9c2e6b07dc7e925b13c81563e2efd407a62ce05df513fca04e9361c), rfc8785 target, through adapters/pala_jcs_cli.py
+# canonicalizer: palimpsests.audit.canonical_json (loads, canonical_json) of https://github.com/Assault-Consulting/Palimpsests at 4ca68ea347f5cc454557d1cb8704a806c5b2a8d1 (PALIMPSESTS_SRC points at that clone's src/)
+command: A2A_JCS_TARGET=rfc8785 agent-evidence-vectors --corpus vectors-a2a-jcs-v01 --verifier "python adapters/pala_jcs_cli.py"
+a2a-agent-card-canonicalization-conformance target rfc8785: executed 53 of 53, 53 pass
