@@ -2,7 +2,7 @@
 
 Reader: agent-evidence-vectors 0.36.3, agent-evidence-verify 0.5.1.
 
-Coverage: 19 of 23 projects have at least one cell with a result (agrees, contradicted or cannot-tell).
+Coverage: 20 of 24 projects have at least one cell with a result (agrees, contradicted or cannot-tell).
 
 Source: "their records" = the project's own record bytes were read; "our adapter" = code in adapters/ carried their record to our reader or their code to our corpus.
 
@@ -101,6 +101,10 @@ Source: "their records" = the project's own record bytes were read; "our adapter
 | 22 | Seal records ATTESTATION-v1 and ACTION-v1 (Aqta-ai/attestation-spec) | Their CLI aqta-verify-receipt 1.4.0 (built from packages/verify-receipt-py) on their ATTESTATION-v1, ACTION-v1 (--profile action-1) and 7 byte-level inputs, exit codes against the stated ones | their records | agrees (74 of 74 exit codes equal the stated ones (valid 0, invalid 1, malformed bytes 2) and the sha256 pins of the byte inputs hold; the second run in a fresh venv from a second export is byte-identical. The same one-byte org_id change makes the two valid vectors exit 1, 72 of 74.) | adapters/aqta-theirs-cli-run.txt (adapters/aqta_theirs_cli_runner.py); adapters/aqta-theirs-cli-tamper-run.txt |
 | 23 | Compliance Receipts registries (draft-marques-asqav-compliance-receipts, jagmarques/asqav-registry) | Registry contents re-derived from REGISTRATION.md and CHANGELOG.md: MANIFEST.sha256, entry name and scope rules, protectmcp reservation and parent inheritance, never-removed-never-renamed against previous.json, changelog counts, wire.json receipt types | their records | agrees (6 of 6 checks agree on 49 extension fields (47 signed-payload, 1 envelope-level, 1 signing-time declaration) and 9 type namespaces at version 1.3.0: the 4 manifest digests match, every name fits its pattern, previous.json (1.1.0) survives with the same scope and change controller, CHANGELOG 1.3.0 states 49 fields and the file's date, and wire.json receipt_types equals the 9 registered namespaces. Observation, not scored: wire.json describes 43 field names of which 41 are registered; user_intent and user_intent_verified are not, and neither document says a wire.json field must be registered. Second run from a second export is byte-identical; flipping the scope of nonce in a copy fails the stability check and the manifest check.) | adapters/asqav-registry-run.txt (adapters/asqav_registry_adapter.py); adapters/asqav-registry-tamper-run.txt |
 | 23 | Compliance Receipts registries (draft-marques-asqav-compliance-receipts, jagmarques/asqav-registry) | Their validate.py, vocabulary/validate.py and tools/wire_vocabulary.py --check on the pinned tree (jsonschema 4.26.0) | their records | agrees (All three exit 0 (49 extension fields, 9 type namespaces, version 1.3.0; wire vocabulary shape and generated files). The same validate.py on the nonce-scope copy exits 1 with 'compat: extension-fields.json: nonce: scope changed signed-payload -> envelope-level'. Their wire unit tests were not scored: one renderer test needs the TypeScript consumer installed with npm ci, which was not run.) | adapters/asqav-theirs-validate-run.txt; adapters/asqav-theirs-validate-tamper-run.txt |
+| 24 | PALA-1 audit record format (draft-sparysh-pala-audit-03, Assault-Consulting/Palimpsests) | frozen v1.0 core vectors (test-vectors.json at tag pala1-v1.0) through the two verifiers archived upstream that were written from the PALA-1 text alone by people outside the project at the time (run #4, Python stdlib; run #5, Perl core modules) | their records | agrees (Run #4: 11 of 11 Section 8 values and 7 of 7 demos, compared by the adapter with test-vectors.json. Run #5: 11 of 11 Section 8 values by its own comparison, and 60 + 19 + 50 further checks with 0 failures. The four inputs match the digests the project's verification kit pins. Neither verifier is the project's reference code, but both are archived in the project's repository, so this replays outside runs rather than reading the format again.) | adapters/pala1-core-replay-run.txt (adapters/pala1_core_replay.py) |
+| 24 | PALA-1 audit record format (draft-sparysh-pala-audit-03, Assault-Consulting/Palimpsests) | JCS function (palimpsests.audit.canonical_json, which the inference profile digests payloads with) against vectors-a2a-jcs-v01 (rfc8785 target) | our adapter | agrees (53 of 53) | adapters/pala-jcs-run.txt (adapters/pala_jcs_cli.py) |
+| 24 | PALA-1 audit record format (draft-sparysh-pala-audit-03, Assault-Consulting/Palimpsests) | SCITT Signed Statement, construction v3 (docs/interop/scitt-statement-vector-v3.json) | none | not run (read outside the project in bridge run B4, 99 of 99 checks (docs/specs/pala-1/INDEPENDENT-VERIFICATION.md, Section 7); not replayed in this table) | upstream docs/specs/pala-1/INDEPENDENT-VERIFICATION.md, Section 7, run B4, at the pinned commit; no adapter |
+| 24 | PALA-1 audit record format (draft-sparysh-pala-audit-03, Assault-Consulting/Palimpsests) | PALA-1 records through the shared agent-evidence-verify reader | none | unsupported (the reader has no PALA-1 family: a PALA-1 trail is a binary TLV hash chain, not a JSON or COSE record) | upstream docs/specs/pala-1/PALA-1.md, Section 2 (record layout), at the pinned commit; no adapter |
 
 ## Replay
 
@@ -232,4 +236,12 @@ Upstream: https://github.com/jagmarques/asqav-registry at d479897af4ac21126a89b6
 
 ```
 git clone https://github.com/jagmarques/asqav-registry /tmp/asqav && git -C /tmp/asqav checkout d479897af4ac21126a89b6ccf9723970590468e0 && python -I adapters/asqav_registry_adapter.py /tmp/asqav && python -m venv /tmp/asqv && /tmp/asqv/bin/pip install jsonschema==4.26.0 && (cd /tmp/asqav && /tmp/asqv/bin/python validate.py && /tmp/asqv/bin/python vocabulary/validate.py && /tmp/asqv/bin/python tools/wire_vocabulary.py --check)
+```
+
+### 24. PALA-1 audit record format (draft-sparysh-pala-audit-03, Assault-Consulting/Palimpsests)
+
+Upstream: https://github.com/Assault-Consulting/Palimpsests at 4ca68ea347f5cc454557d1cb8704a806c5b2a8d1
+
+```
+git clone https://github.com/Assault-Consulting/Palimpsests /tmp/pal && git -C /tmp/pal checkout 4ca68ea347f5cc454557d1cb8704a806c5b2a8d1 && python -I adapters/pala1_core_replay.py /tmp/pal && A2A_JCS_TARGET=rfc8785 PALIMPSESTS_SRC=/tmp/pal/src venv/bin/agent-evidence-vectors --corpus vectors-a2a-jcs-v01 --verifier "python adapters/pala_jcs_cli.py"
 ```

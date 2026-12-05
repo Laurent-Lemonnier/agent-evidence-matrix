@@ -10,7 +10,7 @@
     "unsupported",
     "not run"
   ],
-  "total_projects": 23,
+  "total_projects": 24,
   "projects": [
     {
       "id": 1,
@@ -871,6 +871,45 @@
         "sha": "d479897af4ac21126a89b6ccf9723970590468e0"
       },
       "replay": "git clone https://github.com/jagmarques/asqav-registry /tmp/asqav && git -C /tmp/asqav checkout d479897af4ac21126a89b6ccf9723970590468e0 && python -I adapters/asqav_registry_adapter.py /tmp/asqav && python -m venv /tmp/asqv && /tmp/asqv/bin/pip install jsonschema==4.26.0 && (cd /tmp/asqav && /tmp/asqv/bin/python validate.py && /tmp/asqv/bin/python vocabulary/validate.py && /tmp/asqv/bin/python tools/wire_vocabulary.py --check)"
+    },
+    {
+      "id": 24,
+      "name": "PALA-1 audit record format (draft-sparysh-pala-audit-03, Assault-Consulting/Palimpsests)",
+      "upstream": {
+        "url": "https://github.com/Assault-Consulting/Palimpsests",
+        "sha": "4ca68ea347f5cc454557d1cb8704a806c5b2a8d1"
+      },
+      "replay": "git clone https://github.com/Assault-Consulting/Palimpsests /tmp/pal && git -C /tmp/pal checkout 4ca68ea347f5cc454557d1cb8704a806c5b2a8d1 && python -I adapters/pala1_core_replay.py /tmp/pal && A2A_JCS_TARGET=rfc8785 PALIMPSESTS_SRC=/tmp/pal/src venv/bin/agent-evidence-vectors --corpus vectors-a2a-jcs-v01 --verifier \"python adapters/pala_jcs_cli.py\"",
+      "cells": [
+        {
+          "cell": "frozen v1.0 core vectors (test-vectors.json at tag pala1-v1.0) through the two verifiers archived upstream that were written from the PALA-1 text alone by people outside the project at the time (run #4, Python stdlib; run #5, Perl core modules)",
+          "source": "their records",
+          "verdict": "agrees",
+          "detail": "Run #4: 11 of 11 Section 8 values and 7 of 7 demos, compared by the adapter with test-vectors.json. Run #5: 11 of 11 Section 8 values by its own comparison, and 60 + 19 + 50 further checks with 0 failures. The four inputs match the digests the project's verification kit pins. Neither verifier is the project's reference code, but both are archived in the project's repository, so this replays outside runs rather than reading the format again.",
+          "evidence": "adapters/pala1-core-replay-run.txt (adapters/pala1_core_replay.py)"
+        },
+        {
+          "cell": "JCS function (palimpsests.audit.canonical_json, which the inference profile digests payloads with) against vectors-a2a-jcs-v01 (rfc8785 target)",
+          "source": "our adapter",
+          "verdict": "agrees",
+          "detail": "53 of 53",
+          "evidence": "adapters/pala-jcs-run.txt (adapters/pala_jcs_cli.py)"
+        },
+        {
+          "cell": "SCITT Signed Statement, construction v3 (docs/interop/scitt-statement-vector-v3.json)",
+          "source": "none",
+          "verdict": "not run",
+          "detail": "read outside the project in bridge run B4, 99 of 99 checks (docs/specs/pala-1/INDEPENDENT-VERIFICATION.md, Section 7); not replayed in this table",
+          "evidence": "upstream docs/specs/pala-1/INDEPENDENT-VERIFICATION.md, Section 7, run B4, at the pinned commit; no adapter"
+        },
+        {
+          "cell": "PALA-1 records through the shared agent-evidence-verify reader",
+          "source": "none",
+          "verdict": "unsupported",
+          "detail": "the reader has no PALA-1 family: a PALA-1 trail is a binary TLV hash chain, not a JSON or COSE record",
+          "evidence": "upstream docs/specs/pala-1/PALA-1.md, Section 2 (record layout), at the pinned commit; no adapter"
+        }
+      ]
     }
   ]
 }
